@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trò chơi ghép cặp nguyên tố hoá học</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #e0f7fa, #fff9c4);
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    color: #00796b;
+    margin-bottom: 10px;
+  }
+  .game-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .card {
+    width: 120px;
+    height: 120px;
+    margin: 10px;
+    background: #4dd0e1;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .card.flipped, .card.matched {
+    background: #81c784;
+    transform: rotateY(180deg);
+  }
+  .card.matched {
+    background: #aed581;
+    cursor: default;
+  }
+  #message {
+    font-size: 20px;
+    color: #d84315;
+    margin-top: 20px;
+  }
+  button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    background-color: #00796b;
+    color: white;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #004d40;
+  }
+</style>
+</head>
+<body>
+<h1>🧪 Trò chơi ghép cặp nguyên tử và kí hiệu nguyên tố</h1>
+<p>Hãy tìm và ghép đúng tên nguyên tử với ký hiệu hóa học tương ứng!</p>
+<div class="game-container" id="game"></div>
+<p id="message"></p>
+<button onclick="startGame()">🔄 Chơi lại</button>
+
+<script>
+const pairs = [
+  {name: 'Hiđro', symbol: 'H'},
+  {name: 'Heli', symbol: 'He'},
+  {name: 'Oxi', symbol: 'O'},
+  {name: 'Cacbon', symbol: 'C'},
+  {name: 'Nitơ', symbol: 'N'},
+  {name: 'Natri', symbol: 'Na'},
+  {name: 'Magiê', symbol: 'Mg'},
+  {name: 'Sắt', symbol: 'Fe'}
+];
+
+let selected = [];
+let matchedCount = 0;
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function createCards() {
+  const game = document.getElementById('game');
+  game.innerHTML = '';
+  const deck = shuffle([...pairs, ...pairs.map(p => ({name: p.symbol, symbol: p.name}))]);
+
+  deck.forEach((item, index) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.value = item.name;
+    card.textContent = '?';
+    card.onclick = () => flipCard(card, item);
+    game.appendChild(card);
+  });
+}
+
+function flipCard(card, item) {
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  if (selected.length === 2) return;
+  
+  card.textContent = item.name;
+  card.classList.add('flipped');
+  selected.push({card, item});
+
+  if (selected.length === 2) {
+    setTimeout(checkMatch, 800);
+  }
+}
+
+function checkMatch() {
+  const [first, second] = selected;
+  const match = pairs.some(p =>
+    (p.name === first.item.name && p.symbol === second.item.name) ||
+    (p.symbol === first.item.name && p.name === second.item.name)
+  );
+
+  if (match) {
+    first.card.classList.add('matched');
+    second.card.classList.add('matched');
+    matchedCount++;
+  } else {
+    first.card.textContent = '?';
+    second.card.textContent = '?';
+    first.card.classList.remove('flipped');
+    second.card.classList.remove('flipped');
+  }
+
+  selected = [];
+
+  if (matchedCount === pairs.length) {
+    document.getElementById('message').textContent = '🎉 Tuyệt vời! Bạn đã ghép đúng tất cả!';
+  }
+}
+
+function startGame() {
+  matchedCount = 0;
+  selected = [];
+  document.getElementById('message').textContent = '';
+  createCards();
+}
+
+startGame();
+</script>
+</body>
+</html>
